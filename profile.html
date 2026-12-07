@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#001E5A">
+  <title>ส่วนที่ 1 เกี่ยวกับคุณ · Trinity 2.0 User Testing</title>
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="step" data-step="profile">
+  <a class="skip-link" href="#questions">ข้ามไปที่คำถาม</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html" aria-label="กลับหน้าแรก">
+        <img src="assets/img/logo.jpg" alt="" width="36" height="36">
+        <span>
+          <span class="brand__name">Trinity 2.0 · User Testing</span><br>
+          <span class="brand__sub" id="progress-text" aria-live="polite"></span>
+        </span>
+      </a>
+      <a class="btn btn--ghost btn--sm" data-demo-link>เปิดเว็บ Demo ↗</a>
+    </div>
+    <div class="progress"><div class="progress__bar" id="progress-bar"></div></div>
+  </header>
+
+  <main class="container stack fade-up">
+    <nav aria-label="ขั้นตอนแบบสอบถาม"><ol class="stepper" id="stepper"></ol></nav>
+
+    <section class="card">
+      <div class="section-head">
+        <div class="badge" id="section-badge" aria-hidden="true"></div>
+        <div>
+          <p class="eyebrow" id="section-eyebrow"></p>
+          <h1 id="section-title"></h1>
+          <p id="section-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="demo-box" id="demo-box" hidden style="margin-top:16px">
+        <p>ลองกดเล่นฟีเจอร์ต่าง ๆ ในเว็บ Demo ก่อนตอบคำถาม<small data-demo-text></small></p>
+        <div class="actions">
+          <a class="btn btn--primary btn--sm" data-demo-link>เปิดแท็บใหม่ ↗</a>
+          <button type="button" class="btn btn--ghost btn--sm" data-open-demo>ดูแบบหน้าต่างจำลอง</button>
+        </div>
+      </div>
+
+      <form id="questions" novalidate onsubmit="return false"></form>
+    </section>
+
+    <div id="submit-notice" hidden></div>
+
+    <p class="footer">Trinity 2.0 · Future Finance Innovation Hackathon 2026<br>คำตอบถูกบันทึกอัตโนมัติในเครื่องนี้ ปิดหน้าแล้วกลับมาทำต่อได้</p>
+  </main>
+
+  <nav class="navbar" aria-label="ปุ่มเปลี่ยนหน้า">
+    <div class="navbar__inner">
+      <a class="btn btn--ghost" id="btn-back" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+        <span>ย้อนกลับ</span>
+      </a>
+      <span class="spacer"></span>
+      <span class="navbar__status" id="nav-status"></span>
+      <button type="button" class="btn btn--primary" id="btn-next"><span>ถัดไป</span></button>
+    </div>
+  </nav>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/questions.js"></script>
+  <script src="assets/js/survey.js"></script>
+</body>
+</html>

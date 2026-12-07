@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#001E5A">
+  <title>ขอบคุณที่ร่วมทดสอบ · Trinity 2.0 User Testing</title>
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="thanks">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.jpg" alt="" width="36" height="36">
+        <span><span class="brand__name">Trinity 2.0 · User Testing</span><br><span class="brand__sub">ส่งคำตอบเรียบร้อย</span></span>
+      </a>
+    </div>
+    <div class="progress"><div class="progress__bar" style="width:100%"></div></div>
+  </header>
+
+  <main class="container stack fade-up" style="padding-bottom:40px">
+    <section class="card stack center">
+      <div class="success-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <h1 style="font-size:clamp(1.4rem,5vw,1.9rem)">ขอบคุณที่ช่วยทดสอบ Trinity 2.0!</h1>
+      <p class="muted">ทีมพัฒนาจะนำทุกความคิดเห็นไปปรับปรุงแอปในโครงการ Future Finance Innovation Hackathon 2026</p>
+      <div id="sync-status" class="alert" role="status" style="text-align:left"></div>
+      <div class="row row--center">
+        <a class="btn btn--primary" data-demo-link>กลับไปเล่นเว็บ Demo ↗</a>
+        <a class="btn btn--ghost" href="index.html">ทำแบบสอบถามใหม่</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <details class="review-wrap">
+        <summary>ดูคำตอบที่คุณส่ง</summary>
+        <div class="review" id="review" style="margin-top:10px"></div>
+      </details>
+    </section>
+
+    <p class="footer">Trinity 2.0 · Future Finance Innovation Hackathon 2026</p>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/questions.js"></script>
+  <script src="assets/js/survey.js"></script>
+</body>
+</html>

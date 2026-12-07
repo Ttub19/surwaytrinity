@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#001E5A">
+  <title>สรุปผลสำรวจ (ทีมงาน) · Trinity 2.0</title>
+  <link rel="icon" href="assets/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="admin">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">
+        <img src="assets/img/logo.jpg" alt="" width="36" height="36">
+        <span><span class="brand__name">Trinity 2.0 · สรุปผล</span><br><span class="brand__sub">สำหรับทีมงาน</span></span>
+      </a>
+      <a class="btn btn--ghost btn--sm" id="sheet-link" target="_blank" rel="noopener">เปิด Google Sheets ↗</a>
+    </div>
+  </header>
+
+  <main class="container stack fade-up" style="padding-bottom:40px">
+    <section class="card stack" id="login">
+      <h1 style="font-size:1.2rem">เข้าสู่หน้าสรุปผล</h1>
+      <p class="muted" style="font-size:.88rem">ใส่ ADMIN_KEY ที่ได้จากการรันฟังก์ชัน <code>setup</code> ใน Apps Script</p>
+      <form id="login-form" class="row" style="align-items:stretch">
+        <input class="field" style="flex:1;min-width:200px" type="password" id="admin-key" placeholder="ADMIN_KEY" autocomplete="current-password" required>
+        <button class="btn btn--primary" type="submit">ดูผลสำรวจ</button>
+      </form>
+      <div id="login-msg" hidden></div>
+    </section>
+
+    <div id="dash" hidden class="stack">
+      <section class="card stack">
+        <div class="row" style="justify-content:space-between;align-items:center">
+          <h1 style="font-size:1.2rem">ภาพรวม</h1>
+          <div class="row">
+            <button class="btn btn--ghost btn--sm" id="btn-refresh">รีเฟรช</button>
+            <button class="btn btn--ghost btn--sm" id="btn-csv">ดาวน์โหลด CSV</button>
+          </div>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </section>
+      <section class="card stack"><h2 style="font-size:1.05rem">คะแนนเฉลี่ย (1 – 5)</h2><div class="bars" id="avg"></div></section>
+      <section class="card stack"><h2 style="font-size:1.05rem">ผลการทำภารกิจในเว็บ Demo</h2><div class="stack" id="tasks"></div></section>
+      <section class="card stack"><h2 style="font-size:1.05rem">การกระจายคำตอบ</h2><div class="stack" id="dist"></div></section>
+      <section class="card stack"><h2 style="font-size:1.05rem">ความคิดเห็นปลายเปิด</h2><div class="stack" id="texts"></div></section>
+    </div>
+  </main>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/questions.js"></script>
+  <script src="assets/js/survey.js"></script>
+  <script>
+  (function () {
+    const { ALL_Q, esc, isScriptConfigured, CFG } = window.TRINITY;
+    const $ = (s) => document.querySelector(s);
+    const KEY_STORE = 'trinity_admin_key';
+    let data = null;
+
+    $('#sheet-link').href = `https://docs.google.com/spreadsheets/d/${CFG.SHEET_ID}/edit`;
+
+    function msg(type, text) {
+      const el = $('#login-msg');
+      el.hidden = false;
+      el.className = 'alert alert--' + type;
+      el.textContent = text;
+    }
+
+    async function load(key) {
+      if (!isScriptConfigured()) { msg('warn', 'ยังไม่ได้ตั้งค่า SCRIPT_URL ใน assets/js/config.js'); return; }
+      msg('warn', 'กำลังโหลดข้อมูล...');
+      try {
+        const res = await fetch(`${CFG.SCRIPT_URL}?action=results&key=${encodeURIComponent(key)}`);
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'โหลดไม่สำเร็จ');
+        sessionStorage.setItem(KEY_STORE, key);
+        data = json;
+        $('#login').hidden = true;
+        $('#dash').hidden = false;
+        render();
+      } catch (e) {
+        sessionStorage.removeItem(KEY_STORE);
+        msg('err', 'เกิดข้อผิดพลาด: ' + e.message);
+      }
+    }
+
+    const bar = (label, value, pct) => `<div class="bar-row"><span>${esc(label)}</span><span class="val">${esc(value)}</span><div class="track"><div class="fill" style="width:${Math.max(0, Math.min(100, pct))}%"></div></div></div>`;
+    // "อื่น ๆ: ..." is always the last item and may itself contain commas
+    const splitMulti = (v) => {
+      const s = String(v || '');
+      const i = s.indexOf('อื่น ๆ:');
+      const head = (i === -1 ? s : s.slice(0, i)).split(', ').map((x) => x.trim()).filter(Boolean);
+      return i === -1 ? head : head.concat('อื่น ๆ');
+    };
+
+    function render() {
+      const rows = data.rows;
+      const total = rows.length;
+      const num = (k) => rows.map((r) => parseFloat(r[k])).filter((x) => !isNaN(x));
+      const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+
+      // NPS = %promoters(9-10) − %detractors(0-6)
+      const npsVals = num('nps');
+      const nps = npsVals.length ? Math.round(((npsVals.filter((x) => x >= 9).length - npsVals.filter((x) => x <= 6).length) / npsVals.length) * 100) : null;
+      const dur = num('duration_sec');
+      const scaleQs = ALL_Q.filter((q) => q.type === 'scale');
+      const overall = avg(scaleQs.map((q) => avg(num(q.key))).filter(Boolean));
+
+      $('#kpis').innerHTML = [
+        ['ผู้ตอบทั้งหมด', total + ' คน'],
+        ['NPS', nps === null ? '–' : (nps > 0 ? '+' : '') + nps],
+        ['คะแนนเฉลี่ยรวม', overall ? overall.toFixed(2) : '–'],
+        ['เวลาเฉลี่ย', dur.length ? Math.round(avg(dur) / 60 * 10) / 10 + ' นาที' : '–'],
+      ].map(([k, v]) => `<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+
+      $('#avg').innerHTML = scaleQs.map((q) => {
+        const a = avg(num(q.key));
+        return bar(`${q.num}. ${q.label}`, a ? a.toFixed(2) : '–', (a / 5) * 100);
+      }).join('');
+
+      $('#tasks').innerHTML = ALL_Q.filter((q) => q.type === 'matrix').map((q) => q.rows.map((r) => {
+        const answered = rows.filter((x) => x[r.key]);
+        return `<div><b style="font-size:.9rem">${esc(r.label)}</b><div class="bars" style="margin-top:6px">${q.columns.map((c) => {
+          const n = answered.filter((x) => x[r.key] === c).length;
+          return bar(c, `${n} (${answered.length ? Math.round(n / answered.length * 100) : 0}%)`, answered.length ? n / answered.length * 100 : 0);
+        }).join('')}</div></div>`;
+      }).join('')).join('');
+
+      $('#dist').innerHTML = ALL_Q.filter((q) => q.type === 'single' || q.type === 'multi').map((q) => {
+        const counts = {};
+        rows.forEach((r) => {
+          const vals = q.type === 'multi' ? splitMulti(r[q.key]) : [r[q.key]];
+          vals.filter(Boolean).forEach((v) => { const k = v.startsWith('อื่น ๆ:') ? 'อื่น ๆ' : v; counts[k] = (counts[k] || 0) + 1; });
+        });
+        const list = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        return `<div><b style="font-size:.9rem">${q.num}. ${esc(q.label)}</b><div class="bars" style="margin-top:6px">${
+          list.length ? list.map(([k, v]) => bar(k, `${v} (${Math.round(v / total * 100)}%)`, v / total * 100)).join('') : '<span class="muted">ยังไม่มีข้อมูล</span>'
+        }</div></div>`;
+      }).join('');
+
+      const textQs = ALL_Q.filter((q) => q.type === 'text');
+      $('#texts').innerHTML = textQs.map((q) => {
+        const items = rows.filter((r) => (r[q.key] || '').trim()).slice(-30).reverse();
+        return `<div class="stack" style="--gap:8px"><b style="font-size:.9rem">${q.num}. ${esc(q.label)}</b>${
+          items.length ? items.map((r) => `<div class="quote">${esc(r[q.key])}<small>${esc(r.submitted_at || '')}</small></div>`).join('') : '<span class="muted">ยังไม่มีข้อมูล</span>'
+        }</div>`;
+      }).join('');
+    }
+
+    function downloadCsv() {
+      const cols = data.fields;
+      const cell = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const lines = [cols.map((c) => cell(c.label)).join(',')].concat(data.rows.map((r) => cols.map((c) => cell(r[c.key])).join(',')));
+      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `trinity-survey-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    $('#login-form').addEventListener('submit', (e) => { e.preventDefault(); load($('#admin-key').value.trim()); });
+    $('#btn-refresh').addEventListener('click', () => load(sessionStorage.getItem(KEY_STORE) || ''));
+    $('#btn-csv').addEventListener('click', downloadCsv);
+
+    const saved = sessionStorage.getItem(KEY_STORE);
+    if (saved) load(saved);
+  })();
+  </script>
+</body>
+</html>
