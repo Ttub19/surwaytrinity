@@ -420,7 +420,7 @@
       try {
         const payload = buildPayload();
         const status = await postToSheet(payload);
-        sessionStorage.setItem(LAST_KEY, JSON.stringify({ status, fields: payload.fields }));
+        try { localStorage.setItem(LAST_KEY, JSON.stringify({ status, fields: payload.fields })); } catch (e) { /* storage blocked */ }
         resetState();
         location.href = 'thanks.html';
       } catch (err) {
@@ -472,6 +472,7 @@
         toast('กรุณายอมรับเงื่อนไขก่อนเริ่มทำแบบสอบถาม');
         return;
       }
+      try { localStorage.removeItem(LAST_KEY); } catch (e) { /* ignore */ }
       state.consent = true;
       if (!state.id) state.id = uid();
       if (!state.startedAt) state.startedAt = Date.now();
@@ -483,13 +484,14 @@
   /* ---------------- page: thanks ---------------- */
   function initThanks() {
     let last = null;
-    try { last = JSON.parse(sessionStorage.getItem(LAST_KEY)); } catch (e) { /* ignore */ }
+    try { last = JSON.parse(localStorage.getItem(LAST_KEY) || sessionStorage.getItem(LAST_KEY)); } catch (e) { /* ignore */ }
     const status = $('#sync-status');
     const review = $('#review');
     if (!last) {
-      status.className = 'alert alert--warn';
-      status.innerHTML = `${ICON.alert}<span>ไม่พบคำตอบที่เพิ่งส่ง — หากต้องการทำแบบสอบถาม กดปุ่ม “ทำแบบสอบถามใหม่”</span>`;
-      $('details.review-wrap').hidden = true;
+      // No local record (e.g. storage blocked by an in-app browser). The answer may still
+      // have been saved, so don't show a warning — just hide the per-answer review.
+      status.hidden = true;
+      $('details.review-wrap').closest('.card').hidden = true;
       return;
     }
     status.className = last.status === 'confirmed' ? 'alert alert--ok' : 'alert alert--warn';
