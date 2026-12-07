@@ -10,7 +10,7 @@ window.TRINITY_CONFIG = {
   SHEET_ID: '1V9khPiA9W0ObXHHwAAeV6ItcDfyAvBDQWSuQtwXXw0c',
 
   // Web app URL จาก Apps Script (ต้องลงท้ายด้วย /exec)
-  SCRIPT_URL: '',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwIM9IaeX7RzzWRNWd9bYC3ypyXjfQUm9xeDsKCsu22TDGPKslFz-E0vy4ZmiReUSDp/exec',
 
   // ลิงก์เว็บ Demo ที่ให้ผู้ทดสอบลองใช้
   DEMO_URL: 'https://ttub19.github.io/trinity/',
